@@ -42,8 +42,23 @@ int main(int argc, char *argv[]){ //tcc main.c data.c RW_work.c -o main.exe
 		writefile = fopen(name,"wb");
 		if (readfile != NULL && writefile != NULL){ // проверка на существование файлов
 			while(read()){
-				if (flag) text_to_gexa();
-				else gexa_to_text();
+				if (flag) {if (text_to_gexa()){
+						write(); // Запись &
+						text_to_gexa();} // Кодирование символа
+				} else if (gexa_to_text()){
+					read();
+					if (condition){
+						if (ex_up()){ // Если символ заглавный
+							gexa_to_text();
+							writeobj[0] = upper_case[up][0];
+							writeobj[1] = upper_case[up][1];
+						} else { // Если символ не заглавный
+							write();
+							gexa_to_text();
+						}
+					}
+					
+				}
 				write();
 			}
 			fclose(readfile);

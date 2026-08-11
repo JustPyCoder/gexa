@@ -7,9 +7,26 @@ const unsigned char upper_case[37][2] = {{0xd0, 0x96},{0xd0, 0xaa},{0xd0, 0xae},
 unsigned char obj = 0x00;
 unsigned char readobj[3] = {0x00, 0x00, 0x00};
 unsigned char writeobj[3] = {0x00, 0x00, 0x00};
+unsigned char buffer[3] = {0x00, 0x00, 0x00};
 char condition = 0; // Показывает конец файла для чтения
+char up = 0;
 FILE *readfile;
 FILE *writefile;
+
+char ex_up(){ // Проверка на существование символа в списке нижнего регистра
+	if ((readobj[0] == gexa_head[0]) && (readobj[1] == gexa_head[1]) && (readobj[2] >= 0x80) && (readobj[2] <= 0x80+64)){
+		buffer[0] = big_data[readobj[2]-0x80][0];
+		buffer[1] = big_data[readobj[2]-0x80][1];
+		buffer[2] = 0x00;
+	}
+	for(char i = 0; i != 37; i++){
+		if (buffer[0] == lower_case[i][0] && buffer[1] == lower_case[i][1]){
+			up = i; // Запись номера в списке для перевода в верхний регистр
+			return 1;
+		}
+	}
+	return 0;
+}
 
 void copyobj(){ // Не то чтобы нужна функция, она копирует значения из readobj в writeobj
 	for(char i = 0; i != 3; i++){
@@ -17,25 +34,34 @@ void copyobj(){ // Не то чтобы нужна функция, она коп
 	}
 }
 
-void gexa_to_text(){ // Раскодирование текста
+// Если считаный символ это амперсанд, то функция возвращает
+char gexa_to_text(){ // Раскодирование текста
 	if ((readobj[0] == gexa_head[0]) && (readobj[1] == gexa_head[1]) && (readobj[2] >= 0x80) && (readobj[2] <= 0x80+64)){
 		writeobj[0] = big_data[readobj[2]-0x80][0];
 		writeobj[1] = big_data[readobj[2]-0x80][1];
 		writeobj[2] = 0x00;
+		if (readobj[2] == 0x80+15){ // Проверка на &
+			return 1;
+		}
 	} else {
 		copyobj();
 	}
+	return 0;
 }
 
-void text_to_gexa(){ // Кодирование текста
+// Если символ заглавный, то перед ним нужно поставить амперсанд. Чтобы это сделать я
+// передаю как результат работы функции 1 и проверяю это в основном файле та меняю символ для записи на амперсанд.
+// Если функцию вызвать ещё раз, то она закодирует уже символ который был считан и подготовит его для записи
+char text_to_gexa(){ // Кодирование текста
 	if (readobj[2] == 0x00){ // Перевод текста в нижний регистр
 		for(char i = 0; i != 37; i++){ 
-			if (readobj[0] == upper_case[i][0]){
-				if (readobj[1] == upper_case[i][1]){
-					readobj[0] = lower_case[i][0];
-					readobj[1] = lower_case[i][1];
-					break;
-				}
+			if (readobj[0] == upper_case[i][0] && readobj[1] == upper_case[i][1]){
+				readobj[0] = lower_case[i][0];
+				readobj[1] = lower_case[i][1];
+				writeobj[0] = gexa_head[0]; // Меняем символ записи на &
+				writeobj[1] = gexa_head[1]; 
+				writeobj[2] = 0x80+15;
+				return 1;
 			}
 		}
 	}
@@ -45,11 +71,12 @@ void text_to_gexa(){ // Кодирование текста
 				writeobj[0] = gexa_head[0];
 				writeobj[1] = gexa_head[1];
 				writeobj[2] = 0x80 + i;
-				return;
+				return 0;
 			}
 		}
 	}
 	copyobj(); // Если символ не найден, то масив записи копирует масив чтения и символ не меняется
+	return 0;
 }
 
 char how_many_bytes(unsigned char data){ // Проверка длинны символа в UTF-8

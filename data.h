@@ -8,14 +8,17 @@ const unsigned char upper_case[37][2];
 unsigned char obj;
 unsigned char readobj[3];
 unsigned char writeobj[3];
+unsigned char buffer[3];
 char condition;
-char not_gexa;
+char up;
 FILE *readfile;
 FILE *writefile;
 
+char ex_up();
+void to_up();
 void copyobj();
-void gexa_to_text();
-void text_to_gexa();
+char gexa_to_text();
+char text_to_gexa();
 char how_many_bytes(unsigned char data);
 void clear(unsigned char *data, unsigned char size);
 
