@@ -15,13 +15,13 @@ char exam_tag(char *data,char flag){ // Проверка совпадения ф
 
 int main(int argc, char *argv[]){ //tcc main.c data.c RW_work.c -o main.exe
 	char flag = 0;
-	char size_full_name = sizeof(argv[1])/sizeof(char);
+	char size_full_name = size(argv[1]);
 	char size_name = size_full_name - 4;
 	char tag[5];
 	char end_tag[5];
 	char name[255] = {0}; 
-	
-	for(unsigned char i = 0; i != size_full_name-4;i++){ // Получение формата файла
+
+	for(unsigned char i = 0; i != 4;i++){ // Получение формата файла
 		tag[3-i] = argv[1][size_full_name-1-i];
 	}
 

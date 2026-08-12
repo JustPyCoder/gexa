@@ -28,6 +28,16 @@ char ex_up(){ // Проверка на существование символа
 	return 0;
 }
 
+unsigned char size(char *data){ // Определение длинны 
+	unsigned char sz = 0;
+
+	while (*(data+sz) != '\0'){
+		sz++;
+	}
+
+	return sz;
+}
+
 void copyobj(){ // Не то чтобы нужна функция, она копирует значения из readobj в writeobj
 	for(char i = 0; i != 3; i++){
 		writeobj[i] = readobj[i];

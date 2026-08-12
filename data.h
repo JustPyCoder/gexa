@@ -15,6 +15,7 @@ FILE *readfile;
 FILE *writefile;
 
 char ex_up();
+unsigned char size(char *data);
 void to_up();
 void copyobj();
 char gexa_to_text();
